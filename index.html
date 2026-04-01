@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E6 SISR — MENSA Lukas · Session 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f7f7f5; --bg3: #f0efea;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #9a9a96;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --radius: 8px; --radius-lg: 12px;
+    --blue-bg: #E6F1FB; --blue-text: #0C447C; --blue-border: #B5D4F4;
+    --teal-bg: #E1F5EE; --teal-text: #085041;
+    --amber-bg: #FAEEDA; --amber-text: #633806;
+    --purple-bg: #EEEDFE; --purple-text: #3C3489;
+    --green-bg: #EAF3DE; --green-text: #27500A;
+    --done-dot: #1D9E75; --cur-dot: #378ADD;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #e8e8e4; --text2: #9a9a96; --text3: #6b6b67;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+      --blue-bg: #042C53; --blue-text: #B5D4F4; --blue-border: #185FA5;
+      --teal-bg: #04342C; --teal-text: #9FE1CB;
+      --amber-bg: #412402; --amber-text: #FAC775;
+      --purple-bg: #26215C; --purple-text: #CECBF6;
+      --green-bg: #173404; --green-text: #C0DD97;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .page { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+  /* HERO */
+  .hero { padding: 2.5rem 0 2rem; border-bottom: 0.5px solid var(--border); margin-bottom: 2rem; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; background: var(--bg2); color: var(--text2); padding: 4px 10px; border-radius: var(--radius); border: 0.5px solid var(--border); margin-bottom: 1rem; }
+  h1 { font-size: 28px; font-weight: 500; color: var(--text); line-height: 1.25; margin-bottom: 0.6rem; }
+  .hero-sub { font-size: 14px; color: var(--text2); line-height: 1.65; max-width: 600px; }
+  .meta-row { display: flex; gap: 2rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  .meta-item { font-size: 13px; color: var(--text2); }
+  .meta-item strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 1px; }
+
+  /* PROJECT TABS */
+  .proj-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .proj-tab { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 0.55rem 1rem; font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .proj-tab:hover { color: var(--text); }
+  .proj-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+
+  .proj { display: none; }
+  .proj.active { display: block; }
+
+  /* SUB NAV */
+  .sub-nav { display: flex; border-bottom: 0.5px solid var(--border); margin-bottom: 2rem; }
+  .sub-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 0.55rem 1rem; font-size: 13px; color: var(--text2); cursor: pointer; margin-bottom: -0.5px; transition: color 0.15s; }
+  .sub-btn:hover { color: var(--text); }
+  .sub-btn.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CARDS */
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.3rem; margin-bottom: 0.85rem; }
+  .card h3 { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
+  .card p, .card li { font-size: 13px; color: var(--text2); line-height: 1.65; }
+  .card ul { padding-left: 1.1rem; }
+  .card ul li { margin-bottom: 3px; }
+  .two-col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0.85rem; }
+  @media(max-width:580px){ .two-col { grid-template-columns: 1fr; } }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--radius); font-weight: 500; margin-bottom: 8px; }
+  .b-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .b-teal { background: var(--teal-bg); color: var(--teal-text); }
+  .b-amber { background: var(--amber-bg); color: var(--amber-text); }
+  .b-purple { background: var(--purple-bg); color: var(--purple-text); }
+  .b-green { background: var(--green-bg); color: var(--green-text); }
+
+  /* DELIVERABLES */
+  .deliverable { display: flex; align-items: flex-start; gap: 10px; padding: 0.8rem 1rem; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 0.6rem; }
+  .deliv-icon { width: 30px; height: 30px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .deliv-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .deliv-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .status { font-size: 11px; padding: 2px 8px; border-radius: 20px; margin-left: auto; align-self: center; white-space: nowrap; font-weight: 500; }
+  .s-done { background: var(--green-bg); color: var(--green-text); }
+  .s-progress { background: var(--blue-bg); color: var(--blue-text); }
+  .s-planned { background: var(--bg2); color: var(--text2); border: 0.5px solid var(--border); }
+
+  /* COMPETENCES */
+  .competence { display: flex; align-items: center; gap: 8px; padding: 0.6rem 0.9rem; border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 0.5rem; font-size: 13px; color: var(--text2); background: var(--bg); }
+  .check { width: 18px; height: 18px; border-radius: 50%; background: var(--green-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* LINK BUTTON */
+  .link-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 0.75rem; font-size: 13px; color: var(--blue-text); text-decoration: none; border: 0.5px solid var(--blue-border); padding: 5px 12px; border-radius: var(--radius); background: var(--blue-bg); }
+  .link-btn:hover { opacity: 0.85; }
+
+  /* PLANNING TABLE */
+  .plan-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 1rem; }
+  .plan-table th { text-align: left; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); padding: 0.5rem 0.9rem; border-bottom: 0.5px solid var(--border2); background: var(--bg2); }
+  .plan-table td { padding: 0.7rem 0.9rem; border-bottom: 0.5px solid var(--border); color: var(--text2); vertical-align: top; }
+  .plan-table tr:last-child td { border-bottom: none; }
+  .plan-table tr:hover td { background: var(--bg2); }
+  .plan-table td:first-child { font-weight: 500; color: var(--text); white-space: nowrap; }
+  .plan-table td.date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text3); font-size: 12px; }
+  .plan-table td.dur { white-space: nowrap; text-align: center; }
+  .table-wrap { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 0.85rem; }
+  .table-wrap table { margin: 0; }
+  .phase-row td { background: var(--bg2); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); font-weight: 500; padding: 0.35rem 0.9rem; border-bottom: 0.5px solid var(--border); }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+
+  /* TIMELINE */
+  .tl { position: relative; padding-left: 1.4rem; }
+  .tl::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 0.5px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 1.3rem; }
+  .tl-dot { position: absolute; left: -1.4rem; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--text3); border: 2px solid var(--bg); }
+  .tl-dot.done { background: var(--done-dot); }
+  .tl-dot.cur { background: var(--cur-dot); }
+  .tl-date { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .tl-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .tl-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <div class="tag">BTS SIO — Épreuve E6 SISR · Session 2026</div>
+    <h1>Réalisations professionnelles — MENSA Lukas</h1>
+    <p class="hero-sub">Fiches descriptives des réalisations professionnelles dans le cadre de l'épreuve E6 Administration des systèmes et des réseaux, réalisées à l'IPSSI Marne-la-Vallée.</p>
+    <div class="meta-row">
+      <div class="meta-item"><strong>Candidat</strong>MENSA Lukas · N° 0254147348</div>
+      <div class="meta-item"><strong>Période</strong>01/09/2025 – 30/04/2026</div>
+      <div class="meta-item"><strong>Lieu</strong>IPSSI Marne-la-Vallée</div>
+      <div class="meta-item"><strong>Modalité</strong>Épreuve ponctuelle · Seul(e)</div>
+    </div>
+  </div>
+
+  <div class="proj-tabs">
+    <button class="proj-tab active" onclick="switchProj('p1', this)">Réalisation n°1 — Active Directory</button>
+    <button class="proj-tab" onclick="switchProj('p2', this)">Réalisation n°2 — Zabbix</button>
+  </div>
+
+  <!-- ========== PROJET 1 : AD ========== -->
+  <div class="proj active" id="p1">
+    <nav class="sub-nav">
+      <button class="sub-btn active" onclick="switchTab('p1','pres',this)">Présentation</button>
+      <button class="sub-btn" onclick="switchTab('p1','obj',this)">Objectifs & livrables</button>
+      <button class="sub-btn" onclick="switchTab('p1','plan',this)">Planning</button>
+    </nav>
+
+    <div class="tab-panel active" id="p1-pres">
+      <div class="two-col">
+        <div class="card">
+          <div class="badge b-blue">Contexte</div>
+          <h3>Organisation support</h3>
+          <p>La Maison des Ligues de la Lorraine (M2L), établissement du Conseil Régional, gère les infrastructures pour les ligues sportives. Elle souhaite mettre en place un Active Directory pour catégoriser et gérer efficacement ses postes et utilisateurs.</p>
+        </div>
+        <div class="card">
+          <div class="badge b-purple">Intitulé</div>
+          <h3>Mise en place d'une infrastructure AD sécurisée</h3>
+          <p>Gestion centralisée des utilisateurs et des ressources via un service Active Directory installé sur Windows Server, hébergé sur Proxmox VE.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="badge b-amber">Ressources utilisées</div>
+        <h3>Environnement technique</h3>
+        <ul>
+          <li>Serveur Proxmox VE (hyperviseur)</li>
+          <li>VM Windows Server 2022 — Contrôleur de domaine</li>
+          <li>2 VMs Windows Client</li>
+          <li>Services intégrés : Active Directory DS, DNS, DHCP</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="badge b-teal">Compétences mobilisées</div>
+        <h3>Blocs de compétences E6</h3>
+        <div class="competence"><div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#3B6D11" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Concevoir une solution d'infrastructure réseau</div>
+        <div class="competence"><div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#3B6D11" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Installer, tester et déployer une solution d'infrastructure réseau</div>
+        <div class="competence"><div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#3B6D11" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Exploiter, dépanner et superviser une solution d'infrastructure réseau</div>
+        <a class="link-btn" href="https://lukasmensa2104.github.io/portfolio/" target="_blank">Portfolio & documentation ↗</a>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="p1-obj">
+      <div class="two-col">
+        <div class="card">
+          <div class="badge b-blue">Résultats attendus</div>
+          <h3>Objectifs AD</h3>
+          <ul>
+            <li>Service AD fonctionnel avec catégorisation des objets</li>
+            <li>PC clients intégrés dans le domaine</li>
+            <li>Groupes et Unités Organisationnelles créés</li>
+            <li>DNS et DHCP configurés et opérationnels</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="badge b-teal">Unités Organisationnelles</div>
+          <h3>Structure de l'AD</h3>
+          <ul>
+            <li>OU Direction</li>
+            <li>OU Comptabilité</li>
+            <li>OU Informatique</li>
+            <li>Groupes de sécurité associés</li>
+          </ul>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--blue-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="var(--blue-text)" stroke-width="1.2"/><path d="M5 8h6M5 5.5h4M5 10.5h3" stroke="var(--blue-text)" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">Contrôleur de domaine opérationnel</div><div class="deliv-sub">Windows Server 2022 promu contrôleur, forêt et domaine racine configurés</div></div>
+        <span class="status s-done">Réalisé</span>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--teal-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="var(--teal-text)" stroke-width="1.2"/><path d="M3 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="var(--teal-text)" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">DNS avec zone de recherche inversée</div><div class="deliv-sub">Zone PTR configurée, redirecteurs 8.8.8.8 ajoutés</div></div>
+        <span class="status s-done">Réalisé</span>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--amber-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="4" width="10" height="8" rx="1" stroke="var(--amber-text)" stroke-width="1.2"/><path d="M6 4V3a2 2 0 014 0v1" stroke="var(--amber-text)" stroke-width="1.2"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">DHCP avec étendue IPv4</div><div class="deliv-sub">Plage IP, bail et passerelle définis. Groupes Admins/Users DHCP créés</div></div>
+        <span class="status s-done">Réalisé</span>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--purple-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" stroke="var(--purple-text)" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="1" stroke="var(--purple-text)" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="1" stroke="var(--purple-text)" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="1" stroke="var(--purple-text)" stroke-width="1.2"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">Clients intégrés au domaine</div><div class="deliv-sub">2 VMs Windows Client authentifiées et enregistrées dans l'AD</div></div>
+        <span class="status s-done">Réalisé</span>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="p1-plan">
+      <div class="two-col" style="margin-bottom:0.85rem">
+        <div class="card"><div class="badge b-blue">Durée écoulée</div><h3 style="font-size:22px;font-weight:500">~4 semaines</h3><p>01 mars 2026 → 01 avril 2026</p></div>
+        <div class="card"><div class="badge b-progress" style="background:var(--blue-bg);color:var(--blue-text)">Statut</div><h3 style="font-size:22px;font-weight:500">En cours</h3><p>Arrêt à la configuration DNS avancée.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="plan-table">
+          <thead><tr><th>#</th><th>Étape</th><th>Date début</th><th>Date fin</th><th>Durée</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr class="phase-row"><td colspan="6">Phase 1 — Mise en place de l'environnement</td></tr>
+            <tr>
+              <td>1</td>
+              <td>Création des VMs sur Proxmox<br><span style="font-size:12px;color:var(--text3)">1 Windows Server 2022 + 2 Windows Client</span></td>
+              <td class="date">01/03/2026</td><td class="date">03/03/2026</td>
+              <td class="dur">3 j</td>
+              <td><span class="pill s-done">Réalisé</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 2 — Installation des rôles Windows Server</td></tr>
+            <tr>
+              <td>2</td>
+              <td>Installation des rôles AD DS, DNS, DHCP<br><span style="font-size:12px;color:var(--text3)">Via le Gestionnaire de serveur</span></td>
+              <td class="date">04/03/2026</td><td class="date">07/03/2026</td>
+              <td class="dur">4 j</td>
+              <td><span class="pill s-done">Réalisé</span></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Promotion en contrôleur de domaine<br><span style="font-size:12px;color:var(--text3)">Nouvelle forêt, domaine racine, paramètres de déploiement</span></td>
+              <td class="date">09/03/2026</td><td class="date">11/03/2026</td>
+              <td class="dur">3 j</td>
+              <td><span class="pill s-done">Réalisé</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 3 — Configuration DNS avancée</td></tr>
+            <tr>
+              <td>4</td>
+              <td>Configuration DNS avancée<br><span style="font-size:12px;color:var(--text3)">Zone inversée PTR, redirecteurs 8.8.8.8, carte réseau serveur</span></td>
+              <td class="date">12/03/2026</td><td class="date">01/04/2026</td>
+              <td class="dur">~3 sem</td>
+              <td><span class="pill s-progress">En cours</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 4 — Configuration DHCP (à venir)</td></tr>
+            <tr>
+              <td>5</td>
+              <td>Configuration DHCP<br><span style="font-size:12px;color:var(--text3)">Étendue IPv4, plage IP, bail, passerelle, groupes Admins/Users DHCP</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 5 — Intégration clients & sécurité AD (à venir)</td></tr>
+            <tr>
+              <td>6</td>
+              <td>Intégration des clients Windows au domaine<br><span style="font-size:12px;color:var(--text3)">Cartes réseau, DNS serveur, jonction domaine, authentification</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Organisation et sécurité de l'AD<br><span style="font-size:12px;color:var(--text3)">OU Direction / Comptabilité / Informatique, groupes de sécurité, GPO</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>Tests de validation & documentation<br><span style="font-size:12px;color:var(--text3)">Vérification des GPO, accès domaine, rédaction du compte rendu</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card"><div class="badge b-blue">Accès productions</div><p style="margin-bottom:6px">Portfolio et documentation disponibles en ligne.</p><a class="link-btn" href="https://lukasmensa2104.github.io/portfolio/" target="_blank">Voir le portfolio ↗</a></div>
+    </div>
+  </div>
+
+  <!-- ========== PROJET 2 : ZABBIX ========== -->
+  <div class="proj" id="p2">
+    <nav class="sub-nav">
+      <button class="sub-btn active" onclick="switchTab('p2','pres',this)">Présentation</button>
+      <button class="sub-btn" onclick="switchTab('p2','obj',this)">Objectifs & livrables</button>
+      <button class="sub-btn" onclick="switchTab('p2','plan',this)">Planning</button>
+    </nav>
+
+    <div class="tab-panel active" id="p2-pres">
+      <div class="two-col">
+        <div class="card">
+          <div class="badge b-blue">Contexte</div>
+          <h3>Organisation support</h3>
+          <p>La M2L souhaite anticiper les pannes et incidents en mettant en place une solution de supervision des équipements pour gérer plus efficacement l'ensemble de ses machines.</p>
+        </div>
+        <div class="card">
+          <div class="badge b-teal">Intitulé</div>
+          <h3>Supervision via Zabbix pour la disponibilité du SI</h3>
+          <p>Déploiement de Zabbix sur une VM Linux pour surveiller les équipements réseau, les VMs Proxmox, et générer des alertes en temps réel.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="badge b-amber">Ressources utilisées</div>
+        <h3>Environnement technique</h3>
+        <ul>
+          <li>Serveur Proxmox VE (hyperviseur)</li>
+          <li>VM Linux (Ubuntu Server) — Serveur Zabbix</li>
+          <li>VM Windows Server — Cible supervisée + agent Zabbix</li>
+          <li>VM Windows Client — Cible supervisée</li>
+          <li>Logiciel Zabbix (serveur + frontend web)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="badge b-teal">Compétences mobilisées</div>
+        <h3>Blocs de compétences E6</h3>
+        <div class="competence"><div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#3B6D11" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Concevoir une solution d'infrastructure réseau</div>
+        <div class="competence"><div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#3B6D11" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Installer, tester et déployer une solution d'infrastructure réseau</div>
+        <div class="competence"><div class="check"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 3" stroke="#3B6D11" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Exploiter, dépanner et superviser une solution d'infrastructure réseau</div>
+        <a class="link-btn" href="https://lukasmensa2104.github.io/portfolio/" target="_blank">Portfolio & documentation ↗</a>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="p2-obj">
+      <div class="two-col">
+        <div class="card">
+          <div class="badge b-blue">Résultats attendus</div>
+          <h3>Objectifs Zabbix</h3>
+          <ul>
+            <li>Log de toutes les actions sur le réseau Proxmox</li>
+            <li>Serveur Zabbix accessible en interface web</li>
+            <li>Supervision CPU, RAM, disque</li>
+            <li>Services réseau supervisés (ping, HTTP, SMB)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="badge b-teal">Alertes configurées</div>
+          <h3>Règles de déclenchement</h3>
+          <ul>
+            <li>CPU &gt; 80% pendant 5 min → alerte mail</li>
+            <li>Perte de ping → alerte disponibilité</li>
+            <li>Seuils RAM et disque paramétrés</li>
+            <li>Historique et graphiques de performance</li>
+          </ul>
+        </div>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--teal-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="var(--teal-text)" stroke-width="1.2"/><path d="M5 7h6M5 9.5h4" stroke="var(--teal-text)" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">VM Ubuntu Server + Zabbix installé</div><div class="deliv-sub">Frontend web accessible, base de données configurée</div></div>
+        <span class="status s-progress">En cours</span>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--blue-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="var(--blue-text)" stroke-width="1.2"/><path d="M5 8l2 2 4-4" stroke="var(--blue-text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">Agents Zabbix déployés</div><div class="deliv-sub">Agents installés sur Windows Server et Linux</div></div>
+        <span class="status s-planned">Planifié</span>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--amber-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 12l4-5 3 3 2-4 3 6" stroke="var(--amber-text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">Hosts, templates et triggers configurés</div><div class="deliv-sub">CPU, RAM, disque, services réseau, alertes mail</div></div>
+        <span class="status s-planned">Planifié</span>
+      </div>
+      <div class="deliverable">
+        <div class="deliv-icon" style="background:var(--green-bg)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="var(--green-text)" stroke-width="1.2"/><path d="M5 9l2-3 2 2 2-3" stroke="var(--green-text)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div style="flex:1"><div class="deliv-title">Dashboard personnalisé</div><div class="deliv-sub">Visualisation temps réel, historique, graphiques de performance</div></div>
+        <span class="status s-planned">Planifié</span>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="p2-plan">
+      <div class="two-col" style="margin-bottom:0.85rem">
+        <div class="card"><div class="badge b-blue">Durée écoulée</div><h3 style="font-size:22px;font-weight:500">~1 semaine</h3><p>24 mars 2026 → 01 avril 2026</p></div>
+        <div class="card"><div class="badge b-progress" style="background:var(--blue-bg);color:var(--blue-text)">Statut</div><h3 style="font-size:22px;font-weight:500">En cours</h3><p>Serveur Zabbix configuré, agents à venir.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="plan-table">
+          <thead><tr><th>#</th><th>Étape</th><th>Date début</th><th>Date fin</th><th>Durée</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr class="phase-row"><td colspan="6">Phase 1 — Mise en place de l'environnement</td></tr>
+            <tr>
+              <td>1</td>
+              <td>Installation des VMs sur Proxmox<br><span style="font-size:12px;color:var(--text3)">Ubuntu Server, Windows Server, Windows Client</span></td>
+              <td class="date">24/03/2026</td><td class="date">25/03/2026</td>
+              <td class="dur">2 j</td>
+              <td><span class="pill s-done">Réalisé</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 2 — Déploiement Ubuntu Server</td></tr>
+            <tr>
+              <td>2</td>
+              <td>Configuration d'Ubuntu Server<br><span style="font-size:12px;color:var(--text3)">Paramétrage réseau, installation MySQL/PostgreSQL et Apache/Nginx</span></td>
+              <td class="date">26/03/2026</td><td class="date">28/03/2026</td>
+              <td class="dur">3 j</td>
+              <td><span class="pill s-done">Réalisé</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 3 — Configuration Zabbix Server</td></tr>
+            <tr>
+              <td>3</td>
+              <td>Installation et configuration de Zabbix<br><span style="font-size:12px;color:var(--text3)">Déploiement Zabbix, frontend web, interface d'administration</span></td>
+              <td class="date">30/03/2026</td><td class="date">01/04/2026</td>
+              <td class="dur">3 j</td>
+              <td><span class="pill s-done">Réalisé</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 4 — Déploiement des agents & supervision (à venir)</td></tr>
+            <tr>
+              <td>4</td>
+              <td>Installation des agents Zabbix<br><span style="font-size:12px;color:var(--text3)">Agents sur Windows Server et Linux, création des hosts et templates</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Configuration des triggers et alertes<br><span style="font-size:12px;color:var(--text3)">CPU &gt; 80% / 5 min → alerte mail, seuils RAM et disque, SMTP</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+            <tr class="phase-row"><td colspan="6">Phase 5 — Dashboard & validation (à venir)</td></tr>
+            <tr>
+              <td>6</td>
+              <td>Création du dashboard personnalisé<br><span style="font-size:12px;color:var(--text3)">Visualisation temps réel, historique, graphiques de performance</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Tests de validation & documentation<br><span style="font-size:12px;color:var(--text3)">Vérification supervision complète, log réseau Proxmox, compte rendu</span></td>
+              <td class="date">—</td><td class="date">—</td>
+              <td class="dur">—</td>
+              <td><span class="pill s-planned">Planifié</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card"><div class="badge b-blue">Accès productions</div><p style="margin-bottom:6px">Portfolio et documentation disponibles en ligne.</p><a class="link-btn" href="https://lukasmensa2104.github.io/portfolio/" target="_blank">Voir le portfolio ↗</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchProj(id, btn) {
+  document.querySelectorAll('.proj').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.proj-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function switchTab(proj, tab, btn) {
+  document.querySelectorAll('#' + proj + ' .tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#' + proj + ' .sub-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(proj + '-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
